@@ -25,9 +25,10 @@ This directory contains the database design and versioned SQL migrations for Nex
 
 - A client must never write wallet balances or ledger entries directly. Only trusted server code may create a wallet transaction.
 - Every wallet transaction must contain exactly two entries whose signed integer amounts sum to zero. A deferred database constraint trigger enforces this at commit.
-- The server must lock affected wallet rows, validate sufficient funds, insert the transaction and both entries, and update cached balances in one database transaction. Use an idempotency key for every operation.
+- New profiles receive an empty LUNARA wallet automatically.
+- The server must lock affected wallet rows in a deterministic order, insert the transaction and both entries in one database transaction, and use an idempotency key for every operation. A database trigger applies each signed entry to the cached balance and rejects a negative balance.
 - Ledger transactions and entries are append-only. Corrections must be represented by a compensating transaction, not by editing history.
-- The cached `wallets.balance_units` value is a performance snapshot. It must be updated atomically with the ledger and periodically reconciled against the sum of ledger entries.
+- The cached `wallets.balance_units` value is updated by the entry trigger in the same transaction and should be periodically reconciled against the sum of ledger entries.
 - Store uploaded media in object storage; `message_attachments` stores metadata and a storage key, not file bytes.
 - Apply authorization on the server for every chat read/write. Being able to guess a UUID is never authorization.
 - Do not claim end-to-end encryption until a reviewed cryptographic protocol and key lifecycle have actually been implemented.
