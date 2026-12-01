@@ -127,13 +127,33 @@
     if (!chat) return;
     $("#messagesList").innerHTML = chat.messages.map((message) => {
       const outgoing = message.from === "me";
-      const bubble = '<div class="message-bubble"><div class="message-text">' + escapeHTML(message.text) + '</div>' +
+      const idx = chat.messages.indexOf(message);
+      const bubble = '<div class="message-bubble"><div class="message-text">' + escapeHTML(message.text) + (message.edited ? ' <small>(изменено)</small>' : '') + '</div>' +
+        (outgoing ? '<div class="message-actions"><button class="message-action" data-action="edit" data-index="' + idx + '">Изменить</button><button class="message-action" data-action="delete" data-index="' + idx + '">Удалить</button></div>' : '') +
         '<div class="message-meta"><span>' + escapeHTML(message.time) + '</span>' +
-        (outgoing ? '<span class="read-mark" aria-label="Доставлено">✓✓</span>' : "") + '</div></div>';
+        (outgoing ? '<span class="read-mark" aria-label="Доставлено">✓✓</span>' : '') + '</div></div>';
       return '<article class="message-row' + (outgoing ? " outgoing" : "") + '">' +
         (outgoing ? "" : '<span class="message-avatar ' + escapeHTML(chat.avatarClass) + '">' + escapeHTML(chat.avatar) + '</span>') +
         bubble + '</article>';
     }).join("");
+    $(".message-action", $("#messagesList")).forEach((button) => {
+      button.addEventListener("click", () => {
+        const index = Number(button.dataset.index);
+        const message = chat.messages[index];
+        if (!message) return;
+        if (button.dataset.action === "delete") {
+          if (!window.confirm("Удалить локальное сообщение?")) return;
+          chat.messages.splice(index, 1);
+          renderActiveChat(); renderChats(); save(); showToast("Сообщение удалено");
+        } else {
+          const edited = window.prompt("Изменить сообщение:", message.text);
+          if (edited === null) return;
+          if (!edited.trim()) { showToast("Пустое сообщение нельзя сохранить"); return; }
+          message.text = edited.trim(); message.edited = true;
+          renderActiveChat(); renderChats(); save(); showToast("Сообщение изменено");
+        }
+      });
+    });
     const area = $("#messagesArea");
     area.scrollTop = area.scrollHeight;
   }
