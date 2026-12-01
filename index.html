@@ -176,6 +176,19 @@
     </form>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  
+<dialog class="modal" id="settingsDialog">
+  <form method="dialog" class="modal-card" id="settingsForm">
+    <div class="modal-heading"><div><span class="eyebrow">NEXUS</span><h2>Настройки</h2></div><button class="icon-button modal-close" value="cancel" aria-label="Закрыть">×</button></div>
+    <p>Параметры демонстрационного интерфейса.</p>
+    <label class="field-label" for="displayName">Отображаемое имя</label>
+    <input class="modal-input" id="displayName" maxlength="40" placeholder="Ваше имя">
+    <label class="field-label" for="themeSelect">Цветовая тема</label>
+    <select class="modal-input" id="themeSelect"><option value="dark">Nexus Dark</option><option value="light">Светлая</option></select>
+    <button class="modal-submit" type="submit">Сохранить</button>
+    <button class="details-action" id="resetPreviewButton" type="button">Сбросить демонстрационные данные</button>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
