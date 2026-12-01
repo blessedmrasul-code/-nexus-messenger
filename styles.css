@@ -205,3 +205,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid rgba(156,140,255,
   .stories-row { gap:11px; }
   .search-box kbd { display:none; }
 }
+body.light-preview { --bg:#edf2fa; --panel:#fff; --panel-2:#fff; --panel-3:#e4ebf7; --line:rgba(35,55,90,.13); --line-strong:rgba(35,55,90,.2); --text:#19243a; --muted:#52627e; }
+body.light-preview .chat-sidebar, body.light-preview .details-panel, body.light-preview .nav-rail { background:#f7f9fd; }
+body.light-preview .chat-stage { background:#edf2fa; }
+body.light-preview .chat-topbar { background:rgba(247,249,253,.85); }
+body.light-preview .search-box, body.light-preview .composer-wrap { background:#e4ebf7; }
+body.light-preview .chat-copy strong, body.light-preview .list-heading, body.light-preview .section-heading { color:#1b2942; }
+body.light-preview .message-bubble { background:#dce5f4; color:#19243a; }
+body.light-preview .outgoing .message-bubble { background:linear-gradient(145deg,#8b82d4,#7692d6); color:#fff; }
+body.light-preview .modal-card { background:#f7f9fd; color:#19243a; }
+body.light-preview .modal-input { background:#e4ebf7; color:#19243a; }
