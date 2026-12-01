@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Nexus Messenger — предварительный интерфейс мессенджера.">
+  <title>Nexus Messenger</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <aside class="nav-rail" aria-label="Основная навигация">
+      <a class="brand-mark" href="#" aria-label="Nexus — главная">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27.8 5.2A16.2 16.2 0 1 0 34.8 28 14.2 14.2 0 0 1 27.8 5.2Z" fill="currentColor"/><circle cx="30.5" cy="8" r="2" fill="#9ce8ff"/></svg>
+      </a>
+      <div class="rail-links">
+        <button class="rail-button active" data-view="chats" aria-label="Чаты" title="Чаты">
+          <svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/></svg>
+        </button>
+        <button class="rail-button" data-view="contacts" aria-label="Контакты" title="Контакты">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M3 20v-1.4a6 6 0 0 1 12 0V20M17 5.2a3.3 3.3 0 0 1 0 6.4M18 14a5 5 0 0 1 3 4.6V20"/></svg>
+        </button>
+        <button class="rail-button" data-view="calls" aria-label="Звонки" title="Звонки">
+          <svg viewBox="0 0 24 24"><path d="M7 3H4.8A1.8 1.8 0 0 0 3 4.8C3 13.7 10.3 21 19.2 21a1.8 1.8 0 0 0 1.8-1.8V17l-5-2-1.7 2.2a15 15 0 0 1-7.5-7.5L9 8Z"/></svg>
+        </button>
+        <button class="rail-button" data-view="settings" aria-label="Настройки" title="Настройки">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2 1-1.5 2.6-1.5-.6a8 8 0 0 1-1.7 1l-.2 1.7h-3l-.2-1.7a8 8 0 0 1-1.7-1l-1.5.6-1.5-2.6 1.3-1a8 8 0 0 1 0-2l-1.3-1 1.5-2.6 1.5.6a8 8 0 0 1 1.7-1l.2-1.7h3l.2 1.7a8 8 0 0 1 1.7 1l1.5-.6 1.5 2.6-1.3 1a8 8 0 0 1 0 2Z" transform="translate(-.6 -1) scale(1.05)"/></svg>
+        </button>
+      </div>
+      <button class="rail-profile" id="profileButton" aria-label="Мой профиль">
+        <span class="avatar avatar-me">Б</span>
+        <span class="online-dot"></span>
+      </button>
+    </aside>
+
+    <section class="chat-sidebar" aria-label="Список чатов">
+      <header class="sidebar-header">
+        <div>
+          <div class="eyebrow">ВАШЕ ПРОСТРАНСТВО</div>
+          <h1>Nexus<span class="brand-dot">.</span></h1>
+        </div>
+        <button class="icon-button primary-soft" id="newChatButton" aria-label="Создать чат" title="Создать чат">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </header>
+
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <input id="chatSearch" type="search" placeholder="Поиск по чатам" autocomplete="off" aria-label="Поиск по чатам">
+        <kbd>⌘ K</kbd>
+      </label>
+
+      <section class="stories-block" aria-label="Истории">
+        <div class="section-heading"><span>Истории</span><button class="text-button" id="addStoryButton">Моя история <span>＋</span></button></div>
+        <div class="stories-row" id="storiesRow">
+          <button class="story-item own-story" id="ownStory"><span class="story-ring"><span class="story-avatar story-own">Б</span><span class="story-add">+</span></span><span>Вы</span></button>
+          <button class="story-item"><span class="story-ring"><span class="story-avatar story-a">А</span></span><span>Амина</span></button>
+          <button class="story-item"><span class="story-ring"><span class="story-avatar story-k">К</span></span><span>Курбан</span></button>
+          <button class="story-item"><span class="story-ring"><span class="story-avatar story-r">Р</span></span><span>Расул</span></button>
+          <button class="story-item"><span class="story-ring seen"><span class="story-avatar story-n">N</span></span><span>Nexus Team</span></button>
+        </div>
+      </section>
+
+      <div class="list-heading">
+        <span>Сообщения</span>
+        <span class="tiny-count" id="chatCount">05</span>
+      </div>
+      <div class="chat-filters" role="group" aria-label="Фильтр чатов">
+        <button class="filter-chip selected" data-filter="all">Все</button>
+        <button class="filter-chip" data-filter="personal">Личные</button>
+        <button class="filter-chip" data-filter="groups">Группы</button>
+      </div>
+      <div class="chat-list" id="chatList" role="list"></div>
+      <footer class="sidebar-footer">
+        <span class="connection-indicator"></span>
+        <span>Демонстрационный режим</span>
+        <span class="version-label">PREVIEW</span>
+      </footer>
+    </section>
+
+    <main class="chat-stage" id="chatStage">
+      <header class="chat-topbar">
+        <button class="icon-button back-button" id="backToList" aria-label="Назад к чатам">
+          <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="topbar-person" id="personDetails" aria-label="Информация о собеседнике">
+          <span class="avatar avatar-a" id="activeAvatar">А</span>
+          <span class="topbar-person-copy"><strong id="activeName">Амина</strong><small id="activeStatus">в сети</small></span>
+        </button>
+        <div class="topbar-actions">
+          <button class="icon-button" id="callButton" aria-label="Позвонить" title="Звонки появятся позже">
+            <svg viewBox="0 0 24 24"><path d="M7 3H4.8A1.8 1.8 0 0 0 3 4.8C3 13.7 10.3 21 19.2 21a1.8 1.8 0 0 0 1.8-1.8V17l-5-2-1.7 2.2a15 15 0 0 1-7.5-7.5L9 8Z"/></svg>
+          </button>
+          <button class="icon-button" id="searchInChat" aria-label="Найти в переписке" title="Поиск в переписке">
+            <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+          </button>
+          <button class="icon-button" id="detailsButton" aria-label="Открыть информацию" title="Информация">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="chat-banner">
+        <span class="banner-lock"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+        <span>Ваше пространство для общения</span>
+        <span class="banner-spark">✦</span>
+      </div>
+
+      <section class="messages-area" id="messagesArea" aria-label="Сообщения">
+        <div class="date-divider"><span>Сегодня</span></div>
+        <div id="messagesList"></div>
+        <div class="typing-indicator" id="typingIndicator" hidden><span></span><span></span><span></span><small>печатает…</small></div>
+      </section>
+
+      <form class="composer-wrap" id="messageForm">
+        <button class="icon-button composer-attach" type="button" id="attachButton" aria-label="Прикрепить файл" title="Прикрепить файл">
+          <svg viewBox="0 0 24 24"><path d="m20.5 11.5-8.8 8.8a5 5 0 0 1-7.1-7.1l9.2-9.2a3.5 3.5 0 0 1 5 5l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+        </button>
+        <input type="file" id="fileInput" hidden>
+        <label class="message-input-wrap">
+          <input id="messageInput" type="text" maxlength="4000" placeholder="Написать сообщение…" autocomplete="off" aria-label="Текст сообщения">
+          <button class="emoji-button" type="button" id="emojiButton" aria-label="Добавить смайлик">☺</button>
+        </label>
+        <button class="send-button" id="sendButton" type="submit" aria-label="Отправить сообщение">
+          <svg viewBox="0 0 24 24"><path d="m21 3-7.2 18-3.8-7-7-3.8L21 3Z"/><path d="M10 14 21 3"/></svg>
+        </button>
+      </form>
+      <div class="composer-note">Сообщения в этом макете сохраняются только в вашем браузере</div>
+    </main>
+
+    <aside class="details-panel" id="detailsPanel" aria-label="Информация о чате">
+      <div class="details-top"><span>Информация</span><button class="icon-button" id="closeDetails" aria-label="Закрыть информацию">×</button></div>
+      <div class="details-profile">
+        <span class="avatar avatar-a details-avatar" id="detailsAvatar">А</span>
+        <h2 id="detailsName">Амина</h2>
+        <p id="detailsHandle">@amina</p>
+        <span class="profile-presence"><i></i><span id="detailsStatus">В сети</span></span>
+      </div>
+      <div class="details-stats">
+        <div><strong>—</strong><span>медиа</span></div>
+        <div><strong>—</strong><span>файлы</span></div>
+        <div><strong>—</strong><span>ссылки</span></div>
+      </div>
+      <div class="details-section">
+        <span class="details-label">ОБ ЭТОМ ЧАТЕ</span>
+        <p id="detailsDescription">Личная переписка в Nexus Messenger.</p>
+      </div>
+      <div class="details-section">
+        <span class="details-label">БЫСТРЫЕ ДЕЙСТВИЯ</span>
+        <button class="details-action" id="muteButton"><span>◌</span>Уведомления</button>
+        <button class="details-action" id="clearButton"><span>⌫</span>Очистить локальную историю</button>
+      </div>
+      <div class="details-disclaimer">Профили и переписки здесь демонстрационные.</div>
+    </aside>
+  </div>
+
+  <dialog class="modal" id="newChatDialog">
+    <form method="dialog" class="modal-card" id="newChatForm">
+      <div class="modal-heading"><div><span class="eyebrow">NEXUS</span><h2>Новый чат</h2></div><button class="icon-button modal-close" value="cancel" aria-label="Закрыть">×</button></div>
+      <p>Создайте локальный пример переписки.</p>
+      <label class="field-label" for="newContactName">Имя контакта</label>
+      <input class="modal-input" id="newContactName" maxlength="40" placeholder="Например, Алексей" required>
+      <label class="field-label" for="newContactHandle">Имя пользователя</label>
+      <input class="modal-input" id="newContactHandle" maxlength="32" placeholder="username (необязательно)">
+      <button class="modal-submit" type="submit">Создать чат <span>→</span></button>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="storyDialog">
+    <form method="dialog" class="modal-card">
+      <div class="modal-heading"><div><span class="eyebrow">NEXUS STORIES</span><h2>Истории</h2></div><button class="icon-button modal-close" value="cancel" aria-label="Закрыть">×</button></div>
+      <p>Раздел историй показан как визуальный макет. Публикация появится после подключения серверной части.</p>
+      <button class="modal-submit" value="cancel">Понятно</button>
+    </form>
+  </dialog>
+
+  
+<dialog class="modal" id="settingsDialog">
+  <form method="dialog" class="modal-card" id="settingsForm">
+    <div class="modal-heading"><div><span class="eyebrow">NEXUS</span><h2>Настройки</h2></div><button class="icon-button modal-close" value="cancel" aria-label="Закрыть">×</button></div>
+    <p>Параметры демонстрационного интерфейса.</p>
+    <label class="field-label" for="displayName">Отображаемое имя</label>
+    <input class="modal-input" id="displayName" maxlength="40" placeholder="Ваше имя">
+    <label class="field-label" for="themeSelect">Цветовая тема</label>
+    <select class="modal-input" id="themeSelect"><option value="dark">Nexus Dark</option><option value="light">Светлая</option></select>
+    <button class="modal-submit" type="submit">Сохранить</button>
+    <button class="details-action" id="resetPreviewButton" type="button">Сбросить демонстрационные данные</button>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

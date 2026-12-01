@@ -1,0 +1,28 @@
+name: Nexus UI Preview Checks
+
+on:
+  pull_request:
+    paths:
+      - "app.js"
+      - "index.html"
+      - "styles.css"
+      - ".github/workflows/ui-preview-check.yml"
+  push:
+    branches:
+      - "bagaudin/nexus-ui-shell"
+
+jobs:
+  preview-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Verify expected UI files and settings controls
+        run: |
+          test -f index.html
+          test -f styles.css
+          grep -q 'id="chatList"' index.html
+          grep -q 'id="messagesList"' index.html
+          grep -q 'id="settingsDialog"' index.html
+          grep -q 'data-action="edit"' app.js || grep -q 'data-action=\x27edit\x27' app.js
