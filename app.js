@@ -52,6 +52,10 @@
   let activeId = "amina";
   let currentFilter = "all";
   let toastTimer = 0;
+  const settingsKey = "nexus-ui-settings-v1";
+  let settings = { name: "Б", theme: "dark" };
+  try { settings = { ...settings, ...(JSON.parse(localStorage.getItem(settingsKey) || "{}")) }; } catch {}
+  if (settings.theme === "light") document.body.classList.add("light-preview");
 
   try {
     const saved = localStorage.getItem(storageKey);
@@ -228,7 +232,25 @@
   });
   $("#addStoryButton").addEventListener("click", () => $("#storyDialog").showModal());
   $("#ownStory").addEventListener("click", () => $("#storyDialog").showModal());
-  $("#profileButton").addEventListener("click", () => showToast("Настройки профиля будут добавлены на следующем этапе"));
+  $("#profileButton").addEventListener("click", () => {
+    $("#displayName").value = settings.name || "";
+    $("#themeSelect").value = settings.theme || "dark";
+    $("#settingsDialog").showModal();
+  });
+  $("#settingsForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    settings.name = $("#displayName").value.trim() || "Б";
+    settings.theme = $("#themeSelect").value;
+    document.body.classList.toggle("light-preview", settings.theme === "light");
+    try { localStorage.setItem(settingsKey, JSON.stringify(settings)); } catch {}
+    $("#settingsDialog").close();
+    showToast("Настройки сохранены");
+  });
+  $("#resetPreviewButton").addEventListener("click", () => {
+    if (!window.confirm("Удалить сохранённые демонстрационные чаты и настройки?")) return;
+    try { localStorage.removeItem(storageKey); localStorage.removeItem(settingsKey); } catch {}
+    window.location.reload();
+  });
   $("#muteButton").addEventListener("click", () => showToast("Настройки уведомлений пока демонстрационные"));
   $("#clearButton").addEventListener("click", () => {
     const chat = activeChat();
