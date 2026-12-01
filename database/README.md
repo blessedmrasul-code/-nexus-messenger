@@ -45,3 +45,18 @@ This directory contains the database design and versioned SQL migrations for Nex
 ## Migration policy
 
 Never edit a migration that has already been applied to a shared environment. Add a new numbered migration instead. Test migrations against a clean database and an upgraded copy of the previous schema before release.
+
+## Automated migration validation
+
+Pull requests that change the database directory run against a disposable PostgreSQL 16 service in GitHub Actions. The job applies the initial migration and executes tests/0001_schema_smoke.sql.
+
+The smoke test covers:
+
+- automatic LUNARA wallet creation for new profiles;
+- direct-chat membership, messages, and read receipts;
+- balanced two-entry transfers and resulting cached balances;
+- rejection of negative balances and ledger-history edits;
+- case-insensitive username uniqueness;
+- required titles for groups and channels.
+
+The test seeds a starting wallet balance directly only inside the disposable CI database. Production balance changes must go through the append-only wallet ledger.

@@ -1,0 +1,52 @@
+name: PostgreSQL migration checks
+
+on:
+  pull_request:
+    paths:
+      - "database/**"
+      - ".github/workflows/database-migration-check.yml"
+  push:
+    branches:
+      - "bagaudin/database-foundation"
+      - "rasul/database-foundation-qa"
+    paths:
+      - "database/**"
+      - ".github/workflows/database-migration-check.yml"
+
+jobs:
+  postgres-migration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: nexus_test
+          POSTGRES_USER: nexus
+          POSTGRES_PASSWORD: nexus-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nexus -d nexus_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Apply migration and run integration checks
+        env:
+          PGPASSWORD: nexus-test-password
+        run: |
+          psql --host 127.0.0.1 --username nexus --dbname nexus_test \
+            --set ON_ERROR_STOP=1 \
+            --file database/migrations/0001_initial_schema.sql
+          psql --host 127.0.0.1 --username nexus --dbname nexus_test \
+            --set ON_ERROR_STOP=1 \
+            --file database/tests/0001_schema_smoke.sql
