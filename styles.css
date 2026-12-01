@@ -215,3 +215,7 @@ body.light-preview .message-bubble { background:#dce5f4; color:#19243a; }
 body.light-preview .outgoing .message-bubble { background:linear-gradient(145deg,#8b82d4,#7692d6); color:#fff; }
 body.light-preview .modal-card { background:#f7f9fd; color:#19243a; }
 body.light-preview .modal-input { background:#e4ebf7; color:#19243a; }
+
+.message-actions { display:flex; gap:5px; justify-content:flex-end; margin-top:5px; }
+.message-action { border:0; border-radius:6px; background:rgba(255,255,255,.07); color:inherit; font-size:8px; padding:3px 6px; cursor:pointer; opacity:.72; }
+.message-action:hover { opacity:1; }
