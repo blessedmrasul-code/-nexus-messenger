@@ -287,6 +287,23 @@ CREATE TABLE public.wallets (
   )
 );
 
+CREATE OR REPLACE FUNCTION public.create_wallet_for_new_profile()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+BEGIN
+  INSERT INTO public.wallets(account_type, owner_user_id, currency_code, balance_units)
+  VALUES ('user', NEW.id, 'LUNARA', 0)
+  ON CONFLICT (owner_user_id, currency_code) WHERE owner_user_id IS NOT NULL
+  DO NOTHING;
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER profiles_create_lunara_wallet
+AFTER INSERT ON public.profiles
+FOR EACH ROW EXECUTE FUNCTION public.create_wallet_for_new_profile();
+
 CREATE UNIQUE INDEX wallets_user_currency_uq
   ON public.wallets(owner_user_id, currency_code)
   WHERE owner_user_id IS NOT NULL;
@@ -318,6 +335,28 @@ CREATE TABLE public.wallet_entries (
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (transaction_id, wallet_id)
 );
+
+CREATE OR REPLACE FUNCTION public.apply_wallet_entry_to_balance()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+BEGIN
+  UPDATE public.wallets
+     SET balance_units = balance_units + NEW.amount_units
+   WHERE id = NEW.wallet_id
+     AND balance_units + NEW.amount_units >= 0;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Insufficient LUNARA balance or wallet does not exist';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER wallet_entries_apply_balance
+BEFORE INSERT ON public.wallet_entries
+FOR EACH ROW EXECUTE FUNCTION public.apply_wallet_entry_to_balance();
 
 CREATE INDEX wallet_entries_wallet_time_idx
   ON public.wallet_entries(wallet_id, created_at DESC);
