@@ -171,6 +171,7 @@
     $("#detailsHandle").textContent = chat.handle;
     $("#detailsStatus").textContent = chat.status;
     $("#detailsDescription").textContent = chat.description;
+    $("#muteButton").innerHTML = '<span>◌</span>' + (chat.muted ? "Включить уведомления" : "Отключить уведомления");
     renderMessages();
   }
 
@@ -260,6 +261,7 @@
   $("#settingsForm").addEventListener("submit", (event) => {
     event.preventDefault();
     settings.name = $("#displayName").value.trim() || "Б";
+    $("#profileButton .avatar").textContent = settings.name.slice(0,1).toUpperCase();
     settings.theme = $("#themeSelect").value;
     document.body.classList.toggle("light-preview", settings.theme === "light");
     try { localStorage.setItem(settingsKey, JSON.stringify(settings)); } catch {}
@@ -271,7 +273,14 @@
     try { localStorage.removeItem(storageKey); localStorage.removeItem(settingsKey); } catch {}
     window.location.reload();
   });
-  $("#muteButton").addEventListener("click", () => showToast("Настройки уведомлений пока демонстрационные"));
+  $("#muteButton").addEventListener("click", () => {
+    const chat = activeChat();
+    if (!chat) return;
+    chat.muted = !chat.muted;
+    $("#muteButton").innerHTML = '<span>◌</span>' + (chat.muted ? "Включить уведомления" : "Отключить уведомления");
+    save();
+    showToast(chat.muted ? "Уведомления отключены (локально)" : "Уведомления включены (локально)");
+  });
   $("#clearButton").addEventListener("click", () => {
     const chat = activeChat();
     if (!chat) return;
@@ -296,8 +305,16 @@
       $$(".rail-button").forEach((item) => item.classList.toggle("active", item === button));
       const view = button.dataset.view;
       if (view === "chats") return;
-      const labels = { contacts: "Контакты", calls: "Звонки", settings: "Настройки" };
-      showToast("Раздел «" + (labels[view] || view) + "» будет подключён следующим этапом");
+      if (view === "contacts") {
+        currentFilter = "personal";
+        $(".filter-chip").forEach((chip) => chip.classList.toggle("selected", chip.dataset.filter === "personal"));
+        renderChats();
+        showToast("Показаны личные переписки");
+      } else if (view === "settings") {
+        $("#profileButton").click();
+      } else if (view === "calls") {
+        showToast("Звонки пока не подключены");
+      }
     });
   });
 
@@ -309,6 +326,7 @@
     if (event.key === "Escape") $("#app").classList.remove("details-open");
   });
 
+  $("#profileButton .avatar").textContent = settings.name ? settings.name.slice(0,1).toUpperCase() : "Б";
   renderChats();
   renderActiveChat();
 })();
